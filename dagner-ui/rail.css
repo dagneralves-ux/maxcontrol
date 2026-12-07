@@ -1,0 +1,34 @@
+/* Dagner UI 2.1 - collapsible desktop navigation. */
+.du-rail-toggle,.du-rail-compact-only{display:none}
+.du-rail-scroll,.du-rail-footer{display:contents}
+.du-rail-brand-name{display:none}
+@media screen and (min-width:1100px){
+
+.du-rail-icon{width:22px;height:22px;flex:0 0 22px;display:block;pointer-events:none}
+.du-rail-button{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:46px;padding:10px 12px;margin:0;border:0;border-radius:12px;background:transparent;color:var(--du-muted);font:500 13px/1.25 var(--du-font);text-align:left;cursor:pointer;box-shadow:none;white-space:nowrap;flex-shrink:0}
+.du-rail-button:hover{background:var(--du-surface-2);color:var(--du-accent);box-shadow:none}
+.du-rail-button:focus-visible{outline:2px solid var(--du-accent);outline-offset:-2px}
+.du-rail-compact-only{display:none}
+.du-rail-scroll{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--du-line-2) transparent;background:var(--du-rail);border-radius:21px;padding:8px}
+.du-rail-footer{display:flex;flex:0 0 auto;flex-direction:column;gap:3px;margin-top:auto;background:var(--du-rail);border-radius:21px;padding:8px}
+.du-rail-brand-name{display:block;color:var(--du-text);font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-dagner-rail=open] .du-toggle-chevron{transform:rotate(180deg);transform-origin:15px 12px}
+:root:not([data-dagner-rail=open]) .du-rail-label,:root:not([data-dagner-rail=open]) .du-rail-brand-name{display:none}
+:root:not([data-dagner-rail=open]) .du-rail-button{justify-content:center;padding:10px 0;gap:0}
+:root:not([data-dagner-rail=open]) .du-rail-compact-only{display:flex}
+:root:not([data-dagner-rail=open]) .du-rail-footer,:root:not([data-dagner-rail=open]) .du-rail-scroll{padding:7px}
+
+.sidebar{position:sticky;top:10px;height:calc(100dvh - 20px);min-height:0;max-height:calc(100dvh - 20px);overflow:hidden;padding:0;background:transparent;border:0;gap:9px;border-radius:0;box-shadow:none;align-items:stretch;flex-direction:column;flex-wrap:nowrap}
+.sidebar .side-logo{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:64px;flex:0 0 auto;padding:10px;background:var(--du-rail);border:0;border-radius:20px;margin:0}
+.sidebar .side-logo .logo{width:44px;max-width:44px;height:44px;object-fit:contain;flex:none;margin:0;border-radius:11px}
+.sidebar .side-nav{overflow:visible;flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+.sidebar .side-nav a,.sidebar .side-foot a{min-height:46px;padding:10px 12px;border-radius:12px;display:flex;align-items:center;justify-content:flex-start;gap:11px;font-size:13px}
+.sidebar .si{width:22px;height:22px;flex:0 0 22px}
+.sidebar .side-foot{border:0;padding:0;margin:0;display:block}
+.sidebar .side-title{margin:13px 9px 3px}.sidebar .cats{gap:3px}.sidebar .cat{min-height:39px}
+:root:not([data-dagner-rail=open]) .shell{grid-template-columns:76px minmax(0,1fr);gap:18px}
+:root:not([data-dagner-rail=open]) .sidebar .side-logo{justify-content:center;padding:10px 0}
+:root:not([data-dagner-rail=open]) .sidebar .side-nav a,:root:not([data-dagner-rail=open]) .sidebar .side-foot a{justify-content:center;padding:10px 0;gap:0}
+:root:not([data-dagner-rail=open]) .sidebar .side-nav a span,:root:not([data-dagner-rail=open]) .sidebar .side-foot a span,:root:not([data-dagner-rail=open]) .sidebar .side-title,:root:not([data-dagner-rail=open]) .sidebar #cats{display:none}
+
+}

@@ -1,0 +1,18 @@
+MaxControl-v2.7-UI3.11
+
+Barra inferior em telas estreitas, com ícones, nomes e menu Mais.
+
+MaxControl-v2.7-UI3.10
+
+O indicador Pendentes abre a lista filtrada da campanha ativa.
+
+Histórico anterior
+
+MaxControl 2.7 — Dagner UI 3.9
+
+- Menu principal, recolher menu e gerenciar categorias agora ficam agrupados em uma única barra no alto.
+- Removido o bloco de controles preso ao rodapé da tela.
+- Logo continua separado acima da barra, com a identidade roxa do MaxControl.
+- Dados, categorias, campanhas, relatórios e demais funções foram preservados.
+
+Atualização: faça um backup no próprio app, extraia o ZIP e publique todos os arquivos na mesma pasta e URL atuais. Não é necessário executar o SQL novamente.

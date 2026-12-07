@@ -1,9 +1,18 @@
-MAX CONTROL v2 - Artes & Feriados (PWA)
+MAXCONTROL v2.7 — Dagner UI 3.7 (PWA)
 
-1) SUPABASE (uma vez): abra o SQL Editor do mesmo projeto do DS Gestao e rode Supabase_maxcontrol.sql.
-2) HOSPEDAR: suba TODA a pasta (index.html, style.css, app.js, sw.js, manifest.json, logo.png, icons/, fonts/) no GitHub Pages ou Netlify. Caminhos relativos: funciona em subpasta.
-3) ENTRAR: botao de pessoa (ou o selo "Salvo neste dispositivo") > URL do Supabase, chave anon, e-mail e senha do DS Gestao.
-4) CLIENTES: "Atualizar do DS Gestao" le a tabela clientes (nome e logo). Na primeira vez abre "Vincular clientes" para casar nomes diferentes. Categorias ficam so aqui.
-5) DADOS ANTIGOS: migram sozinhos so no mesmo endereco do arquivo antigo. Senao, use Restaurar backup (aceita v1, v4 e v5).
+PÁGINAS
+- Painel: campanha ativa, indicadores e seletor de campanhas.
+- Clientes: cadastro, categorias, filtros e lista de produção.
+- Lembretes: tarefas com prazo, observação, conclusão e vínculo opcional com campanha; também mostra feriados e datas sazonais.
+- Backup e conta: exportação/restauração, impressão, limpeza de marcações e sincronização.
 
-ATALHOS: / busca | N novo cliente | C nova campanha | Enter no cartao marca pronta | Ctrl+Z desfaz.
+INSTALAÇÃO E ATUALIZAÇÃO
+1. Publique todo o conteúdo desta pasta no mesmo endereço usado pelo MaxControl. Inclua as pastas dagner-ui/, fonts/ e icons/ e o arquivo brand-maxcontrol.webp.
+2. Se ainda não configurou sincronização, execute Supabase_maxcontrol.sql uma única vez no projeto já usado pelo DS Gestão. Esta versão não exige SQL adicional.
+3. Entre com a mesma URL, chave pública, e-mail e senha usados no DS Gestão.
+4. Faça um backup antes de atualizar e mantenha o mesmo endereço/navegador para conservar os dados locais. Os dados existentes e os formatos de backup anteriores são aceitos.
+
+ATALHOS
+/ busca clientes · N vai para novo cliente · C cria campanha · Ctrl+Z desfaz a última ação.
+
+A marca roxa enviada aparece na navegação com MAXCONTROL ao lado e também como ícone do app. A barra lateral inicia sempre recolhida. Os lembretes são armazenados junto com clientes e campanhas e acompanham o backup e a sincronização já existentes.

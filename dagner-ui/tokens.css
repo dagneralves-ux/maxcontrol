@@ -1,0 +1,24 @@
+/* Dagner UI v1.1 | Reference: DS Gestao V110, dark-gold theme. */
+:root {
+  color-scheme: dark;
+  --du-bg:#090909; --du-surface:#151515; --du-surface-2:#1E1E1E;
+  --du-field:#101010; --du-rail:#171717; --du-line:#262626; --du-line-2:#363636;
+  --du-text:#F5F5F5; --du-muted:#AEB4BF; --du-faint:#858D99;
+  --du-accent:#F0AF32; --du-accent-hover:#F6BE51; --du-brand:#F0AF32;
+  --du-accent-ink:#141414; --du-accent-rgb:240,175,50;
+  --du-ok:#4CC58A; --du-error:#FF7B80; --du-warn:#F0AF32;
+  --du-radius-card:21px; --du-radius-field:12px; --du-radius-small:9px; --du-radius-pill:999px;
+  --du-gap:18px; --du-font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --du-shadow:none;
+  --du-shadow-hover:0 0 26px rgba(var(--du-accent-rgb),.16),0 10px 25px rgba(0,0,0,.19);
+}
+:root[data-app="maxcontrol"]{--du-brand:#8B5CF6;--du-accent:#A78BFA;--du-accent-hover:#C4B5FD;--du-accent-rgb:167,139,250}
+:root[data-app="promptlab"]{--du-brand:#3B82F6;--du-accent:#93C5FD;--du-accent-hover:#BFDBFE;--du-accent-rgb:147,197,253}
+:root[data-app="relatpost"]{--du-brand:#F97316;--du-accent:#FB923C;--du-accent-hover:#FDBA74;--du-accent-rgb:251,146,60}
+:root[data-app="refbox"]{--du-brand:#14B8A6;--du-accent:#5EEAD4;--du-accent-hover:#99F6E4;--du-accent-rgb:94,234,212}
+:root[data-app="automation"]{--du-brand:#EF4444;--du-accent:#FCA5A5;--du-accent-hover:#FECACA;--du-accent-rgb:252,165,165}
+
+/* Dagner UI 2.0: shared refinement tokens. */
+:root{--du-space:16px;--du-hover-duration:220ms;--du-hover-ease:cubic-bezier(.2,.8,.2,1);--du-kpi:clamp(27px,3vw,38px);--du-heading:clamp(25px,2.7vw,34px);--du-icon-bg:rgba(var(--du-accent-rgb),.12);--du-subtle:#252525;--du-speed:160ms}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--du-accent);outline-offset:3px}
+

@@ -1,5 +1,5 @@
 'use strict';
-/* Max Control · artes e feriados · v2 */
+/* MaxControl · gestão de campanhas · v2.7 */
 const $ = id => document.getElementById(id);
 const K = { data:'maxcontrol_v5', meta:'maxcontrol_meta_v5', sync:'maxcontrol_sync_v1', active:'maxcontrol_active_v1', collapse:'max-control-client-list-collapsed-v1', old4:'max-control-campaigns-and-clients-v4', old1:'max-control-items-v1' };
 const SEED = ['ACADEMIA MAX FIT','BORBOLETAS OUTLET','CENTRAL MAGAZINE','CLINICA DR. IANKY CAMPOS','CLÍNICA DR. IRAN CAMPOS','CLINICA DRA. JANINE SUASSUNA','DS DESIGNER','GALEGO DOS BONES','GATO A JATO','GC MOTOS'];
@@ -28,9 +28,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ───── estado ───── */
 const DEFAULT_CATS = () => [{ id:'lojas', name:'Loja', u:0 }, { id:'normal', name:'Normal', u:0 }];
-let S = { clients:[], cats:DEFAULT_CATS(), campaigns:[], tomb:{}, ign:[], reviewed:false };
+let S = { clients:[], cats:DEFAULT_CATS(), campaigns:[], reminders:[], tomb:{}, ign:[], reviewed:false };
 let activeId = null, meta = { lastBackupAt:null, lastChangeAt:null, syncedFor:null, dsLast:0 };
-let U = { catF:'todos', statF:'todos', sort:'az', q:'', editing:null, selected:new Set(), vis:[], dlg:null, markFor:null, dsPending:null };
+let U = { catF:'todos', statF:'todos', sort:'az', q:'', editing:null, selected:new Set(), vis:[], dlg:null, markFor:null, dsPending:null, editingReminder:null };
 let undoStack = [];
 
 function normMark(m) {
@@ -38,7 +38,7 @@ function normMark(m) {
   return { d:m.d ? 1 : 0, o:m.o ? 1 : 0, due:isISO(m.due) ? m.due : '', n:typeof m.n === 'string' ? m.n.slice(0, 300) : '', u:Number(m.u) || 0 };
 }
 function normDoc(raw) {
-  const o = { clients:[], cats:[], campaigns:[], tomb:{}, ign:[], reviewed:false };
+  const o = { clients:[], cats:[], campaigns:[], reminders:[], tomb:{}, ign:[], reviewed:false };
   if (!raw || typeof raw !== 'object') return o;
   const seenC = new Set();
   (Array.isArray(raw.cats) ? raw.cats : []).forEach(c => { if (c && typeof c.id === 'string' && c.id && typeof c.name === 'string' && !seenC.has(c.id)) { seenC.add(c.id); o.cats.push({ id:c.id, name:cleanCamp(c.name).slice(0, 30) || 'Categoria', u:Number(c.u) || 0 }); } });
@@ -60,18 +60,25 @@ function normDoc(raw) {
     else if (Array.isArray(c.doneIds)) c.doneIds.forEach(k => { if (ids.has(k)) marks[k] = { d:1, o:0, due:'', n:'', u:0 }; });
     o.campaigns.push({ id, name:cleanCamp(c.name), date:isISO(c.date) ? c.date : '', createdAt:typeof c.createdAt === 'string' ? c.createdAt : new Date().toISOString(), marks, u:Number(c.u) || 0 });
   });
+  const seenR = new Set();
+  (Array.isArray(raw.reminders) ? raw.reminders : []).forEach(r => {
+    if (!r || typeof r.title !== 'string' || !r.title.trim() || !isISO(r.date)) return;
+    let id = typeof r.id === 'string' && r.id ? r.id : uid(); if (seenR.has(id)) id = uid(); seenR.add(id);
+    o.reminders.push({ id, title:String(r.title).trim().slice(0, 90), date:r.date, note:typeof r.note === 'string' ? r.note.slice(0, 300) : '', campaignId:typeof r.campaignId === 'string' ? r.campaignId : '', done:!!r.done, u:Number(r.u) || 0 });
+  });
   if (raw.tomb && typeof raw.tomb === 'object') Object.keys(raw.tomb).forEach(k => { o.tomb[k] = Number(raw.tomb[k]) || 0; });
   o.ign = Array.isArray(raw.ign) ? [...new Set(raw.ign.filter(x => typeof x === 'string'))] : [];
   o.reviewed = !!raw.reviewed;
   return o;
 }
-const docOf = () => ({ v:5, clients:S.clients, cats:S.cats, campaigns:S.campaigns, tomb:S.tomb, ign:S.ign, reviewed:S.reviewed });
+const docOf = () => ({ v:6, clients:S.clients, cats:S.cats, campaigns:S.campaigns, reminders:S.reminders, tomb:S.tomb, ign:S.ign, reviewed:S.reviewed });
 function canon(d) {
   const by = (a, b) => a.id < b.id ? -1 : 1;
   return JSON.stringify({
     c:[...d.clients].sort(by).map(c => [c.id, c.name, c.category, c.ds, c.logo, c.u]),
     k:[...d.cats].sort(by).map(c => [c.id, c.name, c.u]),
     p:[...d.campaigns].sort(by).map(c => [c.id, c.name, c.date, c.u, Object.keys(c.marks).sort().map(k => [k, c.marks[k].d, c.marks[k].o, c.marks[k].due, c.marks[k].n, c.marks[k].u])]),
+    m:[...(d.reminders || [])].sort(by).map(x => [x.id, x.title, x.date, x.note, x.campaignId, x.done, x.u]),
     t:Object.keys(d.tomb).sort().map(k => [k, d.tomb[k]]), i:[...d.ign].sort(), r:d.reviewed });
 }
 function loadState() {
@@ -126,6 +133,8 @@ function undo() {
   });
   prev.clients.forEach(c => { if (!had(next.clients, c.id) && !next.tomb[c.id]) next.tomb[c.id] = t; });
   prev.campaigns.forEach(c => { if (!had(next.campaigns, c.id) && !next.tomb[c.id]) next.tomb[c.id] = t; });
+  next.reminders.forEach(r => { const p = had(prev.reminders, r.id); if (!p || JSON.stringify(p) !== JSON.stringify(r)) r.u = t; delete next.tomb[r.id]; });
+  prev.reminders.forEach(r => { if (!had(next.reminders, r.id) && !next.tomb[r.id]) next.tomb[r.id] = t; });
   S = next; if (!S.campaigns.some(c => c.id === activeId)) activeId = S.campaigns[0]?.id;
   U.selected.clear(); save(); toast('Desfeito.');
 }
@@ -170,7 +179,7 @@ function newCampaign(name, date = '', marks = {}) {
   return { id:uid(), name:cleanCamp(name) || 'Campanha sem nome', date:isISO(date) ? date : '', createdAt:new Date().toISOString(), marks, u:t };
 }
 function createCampaign(name, date) {
-  pushUndo(); const c = newCampaign(name, date); S.campaigns.push(c); activeId = c.id; resetFilters(); save(); toast(`Campanha “${c.name}” criada.`, 'ok', true);
+  pushUndo(); const c = newCampaign(name, date); S.campaigns.push(c); activeId = c.id; resetFilters(); save(); setView('painel'); toast(`Campanha “${c.name}” criada.`, 'ok', true);
 }
 function resetFilters() { U.catF = 'todos'; U.statF = 'todos'; U.q = ''; U.selected.clear(); U.editing = null; $('search').value = ''; $('statusSel').value = 'todos'; }
 function switchCampaign(id) { if (id === activeId || !S.campaigns.some(c => c.id === id)) return; activeId = id; resetFilters(); persist(false); renderAll(); }
@@ -226,16 +235,15 @@ function renderHolidays() {
   }).join('');
 }
 function renderRing() {
-  const c = A(), defs = [[null, 'Total', 52, LINES[0]], ...S.cats.slice(0, 2).map((k, i) => [k.id, k.name, 39 - i * 13, LINES[i + 1]])];
-  let svg = '<svg viewBox="0 0 130 130" aria-hidden="true">', leg = '';
-  defs.forEach(([cat, label, r, col]) => {
-    const s = stats(c, cat), p = s.total ? Math.round(s.done / s.total * 100) : 0, len = 2 * Math.PI * r;
-    svg += `<circle cx="65" cy="65" r="${r}" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="8"/><circle class="arc" cx="65" cy="65" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(len * p / 100).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 65 65)"/>`;
-    leg += `<li><i style="background:${col}"></i><span>${esc(label)}</span><b>${s.done}/${s.total}</b></li>`;
-  });
-  const t = stats(c);
-  svg += `<text x="65" y="66" text-anchor="middle" class="ring-n">${t.total ? Math.round(t.done / t.total * 100) : 0}%</text><text x="65" y="80" text-anchor="middle" class="ring-s">prontas</text></svg>`;
-  $('ringBox').innerHTML = svg; $('ringLegend').innerHTML = leg;
+  const c = A(), t = stats(c), p = t.total ? Math.round(t.done / t.total * 100) : 0;
+  const ratio = t.total ? t.done / t.total * 100 : 0;
+  const arc = ratio > 0 ? `<circle class="ring-value" cx="80" cy="80" r="68" pathLength="100" stroke-dasharray="${ratio} 100" transform="rotate(-90 80 80)"/>` : '';
+  $('ringBox').innerHTML = `<svg viewBox="0 0 160 160" role="img" aria-label="${p}%: ${t.done} de ${t.total} artes prontas"><circle class="ring-track" cx="80" cy="80" r="68"/>${arc}<text x="80" y="81" text-anchor="middle" class="ring-n">${p}%</text><text x="80" y="99" text-anchor="middle" class="ring-s">concluído</text></svg>
+    <div class="ring-summary"><strong>${t.done} de ${t.total}</strong> prontas <span aria-hidden="true">·</span> ${t.total - t.done} pendentes</div>`;
+  $('ringLegend').innerHTML = S.cats.map(k => {
+    const s = stats(c, k.id), q = s.total ? Math.round(s.done / s.total * 100) : 0;
+    return `<li class="ring-category"><div class="ring-category-label"><span>${esc(k.name)}</span><b>${s.done}/${s.total} <small>${q}%</small></b></div><div class="ring-category-track" role="progressbar" aria-label="${esc(k.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${q}"><span style="width:${q}%"></span></div></li>`;
+  }).join('');
 }
 function smooth(pts) {
   if (pts.length < 2) return '';
@@ -249,26 +257,12 @@ function smooth(pts) {
 }
 const pctC = (c, cat) => { const s = stats(c, cat); return s.total ? Math.round(s.done / s.total * 100) : 0; };
 function renderChart() {
-  const list = S.campaigns.slice(-7), n = list.length, W = 340, H = 236, L = 34, R = 34, T = 30, B = 48, iw = W - L - R, ih = H - T - B;
-  const x = i => n === 1 ? L + iw / 2 : L + iw * i / (n - 1), y = p => T + ih * (1 - p / 100), cats = S.cats.slice(0, 3);
-  $('legend').innerHTML = cats.map((k, i) => `<li><i style="background:${LINES[i]}"></i>${esc(k.name)}</li>`).join('');
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progresso de cada categoria em cada campanha">`;
-  [0, 50, 100].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(0,0,0,.09)" stroke-dasharray="${v === 0 ? '0' : '3 4'}"/>`; });
-  const draw = firstPaint && !RM ? ' class="draw"' : '';
-  const pts = cats.map(k => list.map((c, i) => [x(i), y(pctC(c, k.id))]));
-  for (let k = cats.length - 1; k >= 0; k--) s += `<path${draw} pathLength="1" d="${smooth(pts[k])}" fill="none" stroke="${LINES[k]}" stroke-width="${k === 0 ? 2.6 : 2.4}" stroke-linecap="round"/>`;
-  list.forEach((c, i) => {
-    const act = c.id === A().id, name = c.name.length > 10 ? c.name.slice(0, 9) + '…' : c.name;
-    cats.forEach((k, j) => { s += `<circle cx="${pts[j][i][0]}" cy="${pts[j][i][1]}" r="${act ? 4.5 : 3}" fill="${act && j === 0 ? LINES[0] : '#fff'}" stroke="${LINES[j]}" stroke-width="2"/>`; });
-    if (act) {
-      const top = Math.min(...pts.map(p => p[i][1])) - 10, tx = Math.max(24, Math.min(W - 24, x(i)));
-      s += `<g><rect x="${tx - 22}" y="${top - 17}" width="44" height="17" rx="6" fill="#1d1d1f"/><text x="${tx}" y="${top - 5}" text-anchor="middle" class="tip">${pctC(c, null)}%</text></g>`;
-    }
-    const lw = Math.max(34, name.length * 6.6 + 16);
-    if (act) s += `<rect x="${x(i) - lw / 2}" y="${H - B + 14}" width="${lw}" height="22" rx="11" fill="#1d1d1f"/>`;
-    s += `<text x="${x(i)}" y="${H - B + 29}" text-anchor="middle" class="xl ${act ? 'on' : ''}">${esc(name)}</text>`;
-  });
-  $('chartBox').innerHTML = s + '</svg>';
+  const list = S.campaigns.slice(-7), cats = S.cats.slice(0,3);
+  $('legend').innerHTML = cats.map((k,i)=>`<li><i class="cmp-dot cmp-${i}"></i>${esc(k.name)}</li>`).join('');
+  $('chartBox').innerHTML = `<div class="cmp-list" data-campaign-count="${list.length}">${list.map(c=>{
+    const act=c.id===A().id, total=stats(c), p=pctC(c,null);
+    return `<div class="cmp-item${act?' cmp-active':''}"><div class="cmp-head"><strong title="${esc(c.name)}">${esc(c.name)}${act?'<small class="cmp-current">Atual</small>':''}</strong><span title="Artes prontas / clientes participantes">${total.done}/${total.total} · <b>${p}%</b></span></div><div class="cmp-tracks">${cats.map((k,i)=>{const q=pctC(c,k.id);return `<div class="cmp-category"><div class="cmp-category-label"><span><i class="cmp-dot cmp-${i}" aria-hidden="true"></i>${esc(k.name)}</span><b>${q}%</b></div><div class="cmp-track" role="progressbar" aria-label="${esc(c.name)} — ${esc(k.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${q}" title="${esc(k.name)}: ${q}%"><span class="cmp-${i}" style="width:${q}%"></span></div></div>`}).join('')}</div></div>`;
+  }).join('')}</div>`;
 }
 function renderDash() {
   const c = A(), t = stats(c);
@@ -281,9 +275,26 @@ function renderCampaignTabs() {
   $('campaignTabs').innerHTML = S.campaigns.map(c => {
     const s = stats(c), p = s.total ? Math.round(s.done / s.total * 100) : 0, act = c.id === A().id;
     const sub = c.date ? (diffDays(c.date) >= 0 ? `${fmtD(c.date)} · em ${diffDays(c.date)}d` : `${fmtD(c.date)} · passou`) : `${s.done} de ${s.total} prontas`;
-    return `<button type="button" class="campaign-tab ${act ? 'active' : ''}" role="tab" aria-selected="${act}" data-campaign="${esc(c.id)}" title="Abrir ${esc(c.name)}">
+    return `<button type="button" class="campaign-tab ${act ? 'active' : ''}" role="tab" aria-selected="${act}" data-campaign="${esc(c.id)}" aria-label="${esc(c.name)} — ${p}% concluído">
       <span class="mini-ring" style="--p:${p}"><b>${p}%</b></span><span class="campaign-tab-name">${esc(c.name)}</span><span class="campaign-tab-count">${esc(sub)}</span></button>`;
-  }).join('') + '<button type="button" class="campaign-tab add-tile js-create"><span class="plus">＋</span><span class="campaign-tab-name">Nova campanha</span></button>';
+  }).join('') + '<button type="button" class="campaign-tab add-tile js-create"><span class="plus"><i class=" ti ti-plus du-icon" aria-hidden="true"></i></span><span class="campaign-tab-name">Nova campanha</span></button>';
+}
+function renderReminders() {
+  const list = [...S.reminders].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, 'pt-BR'));
+  const open = list.filter(r => !r.done), late = open.filter(r => r.date < today()).length, todayCount = open.filter(r => r.date === today()).length;
+  $('reminderStats').innerHTML = `<article><span>Em aberto</span><b>${open.length}</b></article><article class="urgent"><span>Para hoje</span><b>${todayCount}</b></article><article class="late-stat"><span>Atrasados</span><b>${late}</b></article>`;
+  const campaignName = id => S.campaigns.find(c => c.id === id)?.name || '';
+  if (!list.length) { $('reminderList').innerHTML = `<div class="reminder-empty"><i class="ti ti-bell-ringing" aria-hidden="true"></i><strong>Seus lembretes aparecem aqui</strong><span>Crie um lembrete para acompanhar prazos, retornos e tarefas.</span><button type="button" class="btn-dark" id="emptyReminderBtn"><i class="ti ti-plus"></i> Criar primeiro lembrete</button></div>`; }
+  else {
+    const groups = [['Atrasados', list.filter(r => !r.done && r.date < today())], ['Hoje', list.filter(r => !r.done && r.date === today())], ['Próximos', list.filter(r => !r.done && r.date > today())], ['Concluídos', list.filter(r => r.done)]];
+    $('reminderList').innerHTML = groups.filter(g => g[1].length).map(([label, items]) => `<section class="reminder-group"><h3>${label}<span>${items.length}</span></h3>${items.map(r => {
+      const diff = diffDays(r.date), due = r.done ? 'Concluído' : diff < 0 ? `${plural(-diff, 'dia atrasado', 'dias atrasados')}` : diff === 0 ? 'Hoje' : diff === 1 ? 'Amanhã' : `Em ${plural(diff, 'dia', 'dias')}`;
+      return `<article class="reminder-item ${r.done ? 'is-done' : ''} ${!r.done && diff < 0 ? 'is-late' : ''}" data-reminder="${esc(r.id)}"><button class="reminder-check" type="button" data-rem-action="toggle" aria-label="${r.done ? 'Reabrir' : 'Concluir'} lembrete" aria-pressed="${r.done}"><i class="ti ${r.done ? 'ti-check' : 'ti-circle'}"></i></button><div class="reminder-copy"><div class="reminder-titleline"><strong>${esc(r.title)}</strong><span class="reminder-due">${esc(due)} · ${fmtDY(r.date)}</span></div>${r.note ? `<p>${esc(r.note)}</p>` : ''}${campaignName(r.campaignId) ? `<span class="reminder-campaign"><i class="ti ti-calendar-event"></i>${esc(campaignName(r.campaignId))}</span>` : ''}</div><div class="reminder-actions"><button type="button" data-rem-action="edit" aria-label="Editar lembrete" title="Editar"><i class="ti ti-edit"></i></button><button type="button" data-rem-action="delete" aria-label="Excluir lembrete" title="Excluir"><i class="ti ti-trash"></i></button></div></article>`;
+    }).join('')}</section>`).join('');
+  }
+  const sel = $('reminderCampaign'), old = sel.value;
+  sel.innerHTML = '<option value="">Sem campanha vinculada</option>' + S.campaigns.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if (S.campaigns.some(c => c.id === old)) sel.value = old;
 }
 function visibleClients() {
   const c = A(), q = U.q.toLocaleLowerCase('pt-BR');
@@ -320,11 +331,11 @@ function renderList() {
       ? `<input class="edit-input" data-action="edit-input" value="${esc(x.name)}" maxlength="100" aria-label="Editar nome"><span class="edit-hint">Enter salva · Esc cancela</span>`
       : `<div class="who">${avatarHTML(x)}<h3 class="name">${esc(x.name)}</h3></div>${m.n ? `<p class="note" title="${esc(m.n)}">${esc(m.n)}</p>` : ''}`;
     const actions = editing
-      ? '<button class="icon ok" title="Salvar nome" data-action="save-edit">✓</button><button class="icon" title="Cancelar" data-action="cancel-edit">×</button>'
+      ? '<button class="icon ok" title="Salvar nome" data-action="save-edit" aria-label="Salvar nome"><i class=" ti ti-check du-icon" aria-hidden="true"></i></button><button class="icon" title="Cancelar" data-action="cancel-edit" aria-label="Cancelar edição"><i class=" ti ti-x du-icon" aria-hidden="true"></i></button>'
       : `<select class="catsel" data-action="category" aria-label="Categoria de ${esc(x.name)}">${S.cats.map(k => `<option value="${esc(k.id)}" ${k.id === x.category ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>
-         <button class="icon" title="Prazo, observação e participação" data-action="details"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>
-         ${x.ds ? '' : '<button class="icon" title="Editar nome em todas as campanhas" data-action="edit">✎</button>'}
-         <button class="icon del" title="Excluir cliente de todas as campanhas" data-action="delete">×</button>`;
+         <button class="icon" title="Prazo, observação e participação" data-action="details" aria-label="Prazo, observação e participação"><i class=" ti ti-calendar-event du-icon" aria-hidden="true"></i></button>
+         ${x.ds ? '' : '<button class="icon" title="Editar nome em todas as campanhas" data-action="edit" aria-label="Editar nome em todas as campanhas"><i class=" ti ti-edit du-icon" aria-hidden="true"></i></button>'}
+         <button class="icon del" title="Excluir cliente de todas as campanhas" data-action="delete" aria-label="Excluir cliente de todas as campanhas"><i class=" ti ti-trash du-icon" aria-hidden="true"></i></button>`;
     return `<article class="row ${done ? 'done' : ''} ${out ? 'out' : ''} ${late ? 'late' : ''} ${sel ? 'selected' : ''}" data-id="${esc(x.id)}" tabindex="0">
       <div class="row-top"><label class="pick" title="Selecionar"><input type="checkbox" class="sel" data-action="select" aria-label="Selecionar ${esc(x.name)}" ${sel ? 'checked' : ''}></label>
         <span class="kind">${esc(catName(x.category))}</span>${x.ds ? '<span class="kind ds" title="Vem do DS Gestão">DS</span>' : ''}${dueChip}<span class="status">${st}</span></div>
@@ -354,7 +365,7 @@ function renderCollapse() {
 function renderAll() {
   if (!S.campaigns.length) S.campaigns.push(newCampaign('Campanha inicial'));
   if (!S.campaigns.some(c => c.id === activeId)) activeId = S.campaigns[0].id;
-  renderSidebar(); renderHero(); renderHolidays(); renderDash(); renderCampaignTabs(); renderList(); renderBackup(); renderCollapse(); updateBulk(); renderSyncPill();
+  renderSidebar(); renderHero(); renderHolidays(); renderDash(); renderCampaignTabs(); renderList(); renderReminders(); renderBackup(); renderCollapse(); updateBulk(); renderSyncPill();
   firstPaint = false;
 }
 
@@ -432,10 +443,21 @@ $('addForm').addEventListener('submit', e => {
   $('newName').value = ''; resetFilters(); save(); toast('Cliente adicionado.', 'ok', true);
 });
 $('search').addEventListener('input', e => { U.q = e.target.value; renderList(); });
+$('showPending').addEventListener('click', () => {
+  resetFilters();
+  U.statF = 'pend';
+  $('statusSel').value = 'pend';
+  setView('clientes');
+  renderList();
+  $('statusSel').focus({preventScroll:true});
+});
 $('statusSel').addEventListener('change', e => { U.statF = e.target.value; renderList(); });
 $('sortSel').addEventListener('change', e => { U.sort = e.target.value; renderList(); });
 document.addEventListener('click', e => {
-  const cb = e.target.closest('[data-cat]'); if (cb) { U.catF = cb.dataset.cat; renderSidebar(); renderList(); }
+  const cb = e.target.closest('[data-cat]'); if (cb) {
+    if (cb.closest('#du-mobile-more')) setView('clientes');
+    U.catF = cb.dataset.cat; renderSidebar(); renderList();
+  }
 });
 $('toggleClientList').addEventListener('click', () => { clientListCollapsed = !clientListCollapsed; try { localStorage.setItem(K.collapse, clientListCollapsed ? '1' : '0'); } catch (e) {} renderCollapse(); renderList(); updateBulk(); });
 
@@ -446,7 +468,7 @@ $('campaignTabs').addEventListener('click', e => {
 });
 document.querySelectorAll('.js-create').forEach(b => b.addEventListener('click', () => openCamp('create')));
 $('holidayList').addEventListener('click', e => {
-  const o = e.target.closest('[data-hopen]'); if (o) { switchCampaign(o.dataset.hopen); $('painel').scrollIntoView({ behavior:'smooth' }); return; }
+  const o = e.target.closest('[data-hopen]'); if (o) { switchCampaign(o.dataset.hopen); setView('painel'); return; }
   const g = e.target.closest('[data-hname]'); if (g) createCampaign(`${g.dataset.hname} ${g.dataset.hyear}`, g.dataset.hdate);
 });
 $('renameCampaignBtn').addEventListener('click', () => openCamp('edit'));
@@ -502,7 +524,7 @@ $('markForm').addEventListener('submit', e => {
 function renderCatList() {
   $('catEdit').innerHTML = S.cats.map(c => `<div class="catrow"><input data-ce="${esc(c.id)}" value="${esc(c.name)}" maxlength="30" aria-label="Nome da categoria"><span class="catn">${S.clients.filter(x => x.category === c.id).length} clientes</span><button type="button" class="icon del" data-cd="${esc(c.id)}" title="Excluir categoria" ${S.cats.length < 2 ? 'disabled' : ''}>×</button></div>`).join('');
 }
-$('catManage').addEventListener('click', () => { renderCatList(); openDlg('catDialog'); });
+$('catManage').addEventListener('click', e => { e.preventDefault(); setView('clientes'); renderCatList(); openDlg('catDialog'); });
 $('catEdit').addEventListener('change', e => {
   const id = e.target.dataset.ce; if (!id) return; const c = S.cats.find(x => x.id === id), name = cleanCamp(e.target.value).slice(0, 30);
   if (!name) { e.target.value = c.name; return; } c.name = name; c.u = Date.now(); save();
@@ -519,6 +541,34 @@ $('catAdd').addEventListener('submit', e => {
   e.preventDefault(); const name = cleanCamp($('catNew').value).slice(0, 30); if (!name) return;
   if (S.cats.some(c => keyOf(c.name) === keyOf(name))) { toast('Essa categoria já existe.', 'err'); return; }
   S.cats.push({ id:'c-' + uid().slice(0, 8), name, u:Date.now() }); $('catNew').value = ''; save(); renderCatList();
+});
+
+/* ───── lembretes ───── */
+function openReminder(r = null) {
+  U.editingReminder = r?.id || null;
+  $('reminderDialogTitle').textContent = r ? 'Editar lembrete' : 'Novo lembrete';
+  $('reminderTitle').value = r?.title || '';
+  $('reminderDate').value = r?.date || today();
+  $('reminderCampaign').value = r?.campaignId || '';
+  $('reminderNote').value = r?.note || '';
+  openDlg('reminderDialog'); setTimeout(() => $('reminderTitle').focus(), 60);
+}
+$('newReminderBtn').addEventListener('click', () => openReminder());
+$('reminderList').addEventListener('click', e => {
+  if (e.target.closest('#emptyReminderBtn')) { openReminder(); return; }
+  const btn = e.target.closest('[data-rem-action]'), row = btn?.closest('[data-reminder]'); if (!btn || !row) return;
+  const r = S.reminders.find(x => x.id === row.dataset.reminder); if (!r) return;
+  if (btn.dataset.remAction === 'edit') openReminder(r);
+  if (btn.dataset.remAction === 'toggle') { pushUndo(); r.done = !r.done; r.u = Date.now(); save(); toast(r.done ? 'Lembrete concluído.' : 'Lembrete reaberto.', 'ok', true); }
+  if (btn.dataset.remAction === 'delete' && confirm(`Excluir o lembrete “${r.title}”?`)) { pushUndo(); S.reminders = S.reminders.filter(x => x.id !== r.id); S.tomb[r.id] = Date.now(); save(); toast('Lembrete excluído.', 'ok', true); }
+});
+$('reminderForm').addEventListener('submit', e => {
+  e.preventDefault(); const title = $('reminderTitle').value.trim().slice(0, 90), date = $('reminderDate').value;
+  if (!title || !isISO(date)) return;
+  pushUndo(); const t = Date.now(), id = U.editingReminder, prior = S.reminders.find(x => x.id === id);
+  const r = { id:id || uid(), title, date, campaignId:$('reminderCampaign').value || '', note:$('reminderNote').value.trim().slice(0, 300), done:prior?.done || false, u:t };
+  if (prior) Object.assign(prior, r); else S.reminders.push(r);
+  delete S.tomb[r.id]; closeDlg('reminderDialog'); save(); toast(prior ? 'Lembrete atualizado.' : 'Lembrete criado.', 'ok', true);
 });
 
 /* ───── exportar, imprimir, backup ───── */
@@ -538,7 +588,7 @@ function buildPrint() {
     return `<li class="pi ${tag}"><i class="pb">${m.d && !m.o ? '✓' : m.o ? '–' : ''}</i><span class="pn">${esc(x.name)}${info ? `<em>${esc(info)}</em>` : ''}</span></li>`;
   };
   const groups = U.catF === 'todos' ? S.cats.map(k => [k.name, list.filter(x => x.category === k.id)]).filter(g => g[1].length) : [[catName(U.catF), list]];
-  $('printDoc').innerHTML = `<header class="ph"><img src="logo.png" alt="Max Control"><div class="pt"><small>Lista de produção</small><h1>${esc(c.name)}</h1>
+  $('printDoc').innerHTML = `<header class="ph"><img src="brand-maxcontrol.webp" alt="Dagner Max Control"><div class="pt"><small>Lista de produção</small><h1>${esc(c.name)}</h1>
     <p>${c.date ? fmtDY(c.date) + ' · ' : ''}Gerado em ${fmtDT(Date.now())}${flt.length ? ' · ' + esc(flt.join(' · ')) : ''}</p></div></header>
     <div class="ps"><div><b>${st.total}</b><span>No total</span></div><div><b>${st.done}</b><span>Prontas</span></div><div><b>${st.total - st.done}</b><span>Faltam</span></div>${late ? `<div class="al"><b>${late}</b><span>Atrasadas</span></div>` : ''}<div class="pp"><b>${p}%</b><i><u style="width:${p}%"></u></i></div></div>
     ${groups.map(([n, l]) => `<section><h2>${esc(n)} <span>${l.filter(x => mk(c, x.id).d && !mk(c, x.id).o).length}/${l.filter(x => !mk(c, x.id).o).length}</span></h2><ul>${l.map(item).join('')}</ul></section>`).join('') || '<p>Nenhum cliente nesta lista.</p>'}
@@ -553,7 +603,7 @@ $('exportCsvBtn').addEventListener('click', () => {
   download(`max-control-${safeFile(c.name)}-${today()}.csv`, csv, 'text/csv;charset=utf-8');
 });
 $('backupBtn').addEventListener('click', () => {
-  download(`max-control-todas-campanhas-${today()}.json`, JSON.stringify({ app:'max-control', version:5, exportedAt:new Date().toISOString(), ...docOf(), activeCampaignId:activeId }, null, 2), 'application/json');
+  download(`max-control-todas-campanhas-${today()}.json`, JSON.stringify({ app:'max-control', version:6, exportedAt:new Date().toISOString(), ...docOf(), activeCampaignId:activeId }, null, 2), 'application/json');
   meta.lastBackupAt = Date.now(); meta.lastChangeAt = meta.lastBackupAt; persist(false); renderBackup();
 });
 $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
@@ -564,12 +614,14 @@ $('restoreFile').addEventListener('change', async e => {
     if (data && Array.isArray(data.clients) && Array.isArray(data.campaigns)) doc = normDoc(data);
     else { const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null); if (!list) throw new Error('formato inválido'); doc = normDoc({ clients:list, campaigns:[{ id:uid(), name:'Campanha restaurada (backup antigo)', doneIds:list.filter(x => x.done).map(x => x.id) }] }); }
     if (!doc.clients.length) throw new Error('o arquivo não tem clientes válidos');
-    if (!confirm(`Restaurar backup com ${doc.clients.length} clientes e ${doc.campaigns.length} campanhas?\n\nIsso SUBSTITUI o cadastro e as campanhas atuais (dá para desfazer logo depois).`)) return;
+    if (!confirm(`Restaurar backup com ${doc.clients.length} clientes, ${doc.campaigns.length} campanhas e ${doc.reminders.length} lembretes?\n\nIsso SUBSTITUI o cadastro e as campanhas atuais (dá para desfazer logo depois).`)) return;
     pushUndo(); const t = Date.now();
     doc.clients.forEach(c => c.u = t); doc.cats.forEach(c => c.u = t); doc.campaigns.forEach(c => { c.u = t; Object.values(c.marks).forEach(m => m.u = t); });
     S.clients.forEach(c => { if (!doc.clients.some(x => x.id === c.id)) doc.tomb[c.id] = t; });
     S.campaigns.forEach(c => { if (!doc.campaigns.some(x => x.id === c.id)) doc.tomb[c.id] = t; });
-    doc.tomb = Object.assign({}, S.tomb, doc.tomb); doc.clients.forEach(c => delete doc.tomb[c.id]); doc.campaigns.forEach(c => delete doc.tomb[c.id]); doc.cats.forEach(c => delete doc.tomb[c.id]);
+    S.reminders.forEach(r => { if (!doc.reminders.some(x => x.id === r.id)) doc.tomb[r.id] = t; });
+    doc.reminders.forEach(r => { r.u = t; });
+    doc.tomb = Object.assign({}, S.tomb, doc.tomb); doc.clients.forEach(c => delete doc.tomb[c.id]); doc.campaigns.forEach(c => delete doc.tomb[c.id]); doc.reminders.forEach(r => delete doc.tomb[r.id]); doc.cats.forEach(c => delete doc.tomb[c.id]);
     S = doc; if (!S.campaigns.length) S.campaigns.push(newCampaign('Campanha inicial'));
     activeId = S.campaigns.some(c => c.id === data.activeCampaignId) ? data.activeCampaignId : S.campaigns[0].id; meta.lastBackupAt = null; resetFilters(); save(); toast('Backup restaurado.', 'ok', true);
   } catch (err) { toast('Não foi possível restaurar: ' + (err.message || 'arquivo inválido.'), 'err'); }
@@ -605,10 +657,11 @@ function mergeDocs(L, R, first) {
     const rc = new Map(R.clients.map(c => [keyOf(c.name), c.id])), rk = new Map(R.campaigns.map(c => [keyOf(c.name), c.id]));
     L.clients.forEach(c => { const rid = rc.get(keyOf(c.name)); if (rid && rid !== c.id) { idmap[c.id] = rid; c.id = rid; } });
     L.campaigns.forEach(c => { const rid = rk.get(keyOf(c.name)); if (rid && rid !== c.id) { cmap[c.id] = rid; c.id = rid; } c.marks = Object.fromEntries(Object.entries(c.marks).map(([k, v]) => [idmap[k] || k, v])); });
+    L.reminders.forEach(r => { if (cmap[r.campaignId]) r.campaignId = cmap[r.campaignId]; });
   }
   const tomb = Object.assign({}, R.tomb); Object.keys(L.tomb).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, L.tomb[k]); });
   const ml = (a, b) => { const m = new Map(); [...b, ...a].forEach(x => { const e = m.get(x.id); if (!e || (x.u || 0) > (e.u || 0)) m.set(x.id, x); }); return [...m.values()].filter(x => !(tomb[x.id] && tomb[x.id] >= (x.u || 0))); };
-  const cats = ml(L.cats, R.cats), clients = ml(L.clients, R.clients), ids = new Set(clients.map(c => c.id));
+  const cats = ml(L.cats, R.cats), clients = ml(L.clients, R.clients), reminders = ml(L.reminders || [], R.reminders || []), ids = new Set(clients.map(c => c.id));
   const ca = new Map(); [...R.campaigns, ...L.campaigns].forEach(c => {
     const e = ca.get(c.id);
     if (!e) { ca.set(c.id, { ...c, marks:{ ...c.marks } }); return; }
@@ -619,7 +672,7 @@ function mergeDocs(L, R, first) {
   const campaigns = [...ca.values()].filter(c => !(tomb[c.id] && tomb[c.id] >= (c.u || 0))).map(c => { Object.keys(c.marks).forEach(k => { if (!ids.has(k)) delete c.marks[k]; }); return c; });
   const cut = Date.now() - 120 * 864e5; Object.keys(tomb).forEach(k => { if (tomb[k] < cut) delete tomb[k]; });
   const cl2 = clients.map(c => ({ ...c, category:cats.some(k => k.id === c.category) ? c.category : cats[0]?.id }));
-  return { doc:{ clients:cl2, cats:cats.length ? cats : DEFAULT_CATS(), campaigns, tomb, ign:[...new Set([...L.ign, ...R.ign])], reviewed:L.reviewed || R.reviewed }, cmap };
+  return { doc:{ clients:cl2, cats:cats.length ? cats : DEFAULT_CATS(), campaigns, reminders, tomb, ign:[...new Set([...L.ign, ...R.ign])], reviewed:L.reviewed || R.reviewed }, cmap };
 }
 async function syncNow(quiet) {
   if (!sync?.session || syncBusy) return; syncBusy = true; syncStatus = 'sync'; renderSyncPill();
@@ -707,23 +760,31 @@ $('linkSkip').addEventListener('click', () => { S.reviewed = true; closeDlg('lin
 $('linkBtn').addEventListener('click', () => { S.reviewed = false; dsPull(true); });
 
 /* ───── atalhos, busca, menu, efeitos ───── */
-$('searchBtn').addEventListener('click', () => { if (clientListCollapsed) { clientListCollapsed = false; renderCollapse(); renderList(); } $('clientes').scrollIntoView({ behavior:'smooth', block:'start' }); setTimeout(() => $('search').focus(), 420); });
+$('searchBtn').addEventListener('click', () => { setView('clientes'); if (clientListCollapsed) { clientListCollapsed = false; renderCollapse(); renderList(); } setTimeout(() => $('search').focus(), 220); });
 document.addEventListener('keydown', e => {
   const ae = document.activeElement, typing = /TEXTAREA|SELECT/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/checkbox|radio|button/.test(ae.type)), dlg = document.querySelector('dialog[open]');
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing && !dlg) { e.preventDefault(); undo(); return; }
   if (typing || dlg || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); $('searchBtn').click(); }
-  else if (e.key.toLowerCase() === 'n') { e.preventDefault(); $('newName').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => $('newName').focus(), 300); }
+  else if (e.key.toLowerCase() === 'n') { e.preventDefault(); setView('clientes'); setTimeout(() => $('newName').focus(), 220); }
   else if (e.key.toLowerCase() === 'c') { e.preventDefault(); openCamp('create'); }
 });
-(function () {
-  const links = [...document.querySelectorAll('.side-nav a')];
-  links.forEach(a => a.addEventListener('click', () => links.forEach(l => l.classList.toggle('active', l === a))));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id)); }), { rootMargin:'-35% 0px -55% 0px' });
-    ['painel', 'campanhas', 'clientes', 'backup'].forEach(id => { const el = $(id); if (el) io.observe(el); });
-  }
-})();
+const pageLabels = { painel:'Olá, Dagner!', clientes:'Clientes', lembretes:'Lembretes', backup:'Backup e conta' };
+function setView(id, updateHash = true) {
+  const valid = Object.hasOwn(pageLabels, id) ? id : 'painel';
+  document.querySelectorAll('.app-page').forEach(p => p.classList.toggle('active', p.dataset.page === valid));
+  document.querySelectorAll('[data-view-link]').forEach(a => { const current = a.dataset.viewLink === valid; a.classList.toggle('active', current); if (current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('pageTitle').textContent = pageLabels[valid];
+  document.body.dataset.view = valid;
+  if (updateHash && location.hash !== '#' + valid) history.pushState({ view:valid }, '', '#' + valid);
+  window.scrollTo({ top:0, behavior:RM ? 'auto' : 'smooth' });
+  if (valid === 'clientes') renderSidebar();
+  if (valid === 'lembretes') renderReminders();
+}
+document.querySelectorAll('[data-view-link]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setView(a.dataset.viewLink); }));
+const routeFromHash = () => setView(location.hash.slice(1) === 'campanhas' ? 'painel' : location.hash.slice(1), false);
+window.addEventListener('hashchange', routeFromHash);
+window.addEventListener('popstate', routeFromHash);
 const itemsEl = $('items');
 itemsEl.addEventListener('pointermove', e => {
   if (!FINE || RM) return; const c = e.target.closest('.row'); if (!c) return;
@@ -741,7 +802,8 @@ if (migrated) { meta.lastBackupAt = null; meta.lastChangeAt = Date.now(); }
 if (!S.campaigns.length) S.campaigns.push(newCampaign('Campanha inicial'));
 syncStatus = sync?.session ? 'sync' : 'local';
 persist(false); renderAll();
+setView(location.hash.slice(1) === 'campanhas' ? 'painel' : location.hash.slice(1), false);
 if (sync?.session) syncNow(true);
 setTimeout(() => { const sp = $('splash'); if (sp) { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); } }, 250);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mc = { S: () => S, mergeDocs, normDoc, canon, holidays, easter, docOf };
+window.__mc = { S: () => S, mergeDocs, normDoc, canon, holidays, easter, docOf, setView };

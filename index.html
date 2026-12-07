@@ -1,132 +1,116 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-app="maxcontrol" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Max Control — Artes & Feriados</title>
-<meta name="theme-color" content="#c4c4c8">
+<title>MaxControl — Gestão de campanhas</title>
+<meta name="theme-color" content="#090909">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json?v=26">
+<link rel="icon" type="image/webp" href="brand-maxcontrol.webp?v=38"><link rel="apple-touch-icon" href="brand-maxcontrol.webp?v=38">
 <link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="dagner-ui/tokens.css?v=38">
+<link rel="stylesheet" href="dagner-ui/maxcontrol.css?v=40">
+<link rel="stylesheet" href="dagner-ui/rail.css?v=39">
+<link rel="stylesheet" href="dagner-ui/foundation.css?v=39">
+<script src="dagner-ui/rail.js?v=38"></script>
+<link rel="stylesheet" href="dagner-ui/mobile-nav.css?v=1">
 </head>
 <body>
-<div class="splash" id="splash"><img src="logo.png" alt="Max Control"></div>
+<div class="splash" id="splash"><img src="brand-maxcontrol.webp?v=38" alt="Dagner Max Control"></div>
 <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="frame"><div class="shell">
-  <aside class="sidebar">
-    <a class="side-logo" href="#top" aria-label="Max Control"><img class="logo" src="logo.png" alt="Max Control — Artes & Feriados"></a>
-    <nav class="side-nav" aria-label="Seções">
-      <a class="active" href="#painel"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>Painel</span></a>
-      <a href="#campanhas"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>Campanhas</span></a>
-      <a href="#clientes"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6M16 4.8a3.4 3.4 0 0 1 0 6.4M18 14.6c1.9.7 3.2 2.5 3.5 5.4"/></svg><span>Clientes</span></a>
-      <a href="#backup"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>Backup</span></a>
+  <aside class="sidebar" id="du-rail" aria-label="Menu lateral">
+    <a class="side-logo" href="#painel" aria-label="Dagner · MaxControl"><span class="brand-lockup"><img class="logo" src="brand-maxcontrol.webp?v=38" alt="Dagner Max Control"></span></a>
+    <div class="du-rail-scroll"><nav class="side-nav" aria-label="Seções">
+      <a class="active" href="#painel" data-view-link="painel" title="Painel" aria-label="Painel"><i class="si ti ti-layout-dashboard du-icon" aria-hidden="true"></i><span>Painel</span></a>
+      <a href="#clientes" data-view-link="clientes" title="Clientes" aria-label="Clientes"><i class="si ti ti-users du-icon" aria-hidden="true"></i><span>Clientes</span></a>
+      <a href="#lembretes" data-view-link="lembretes" title="Lembretes" aria-label="Lembretes"><i class="si ti ti-bell-ringing du-icon" aria-hidden="true"></i><span>Lembretes</span></a>
+      <a href="#backup" data-view-link="backup" title="Backup" aria-label="Backup"><i class="si ti ti-device-floppy du-icon" aria-hidden="true"></i><span>Backup</span></a>
     </nav>
-    <div class="side-title">Categorias</div>
-    <div class="cats" id="cats"></div>
-    <div class="side-foot"><a href="#backup" id="catManage" role="button"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Gerenciar categorias</span></a></div>
+    <button type="button" class="du-rail-button du-rail-compact-only" data-du-expand="cats" title="Mostrar categorias" aria-label="Mostrar categorias"><i class="du-rail-icon ti ti-category du-icon" aria-hidden="true"></i></button>
+    <div class="side-tools" aria-label="Controles do menu">
+      <button type="button" id="du-rail-toggle" class="du-rail-button du-rail-toggle" aria-controls="du-rail" aria-expanded="false" aria-label="Expandir menu" title="Expandir menu"><i class="du-rail-icon du-toggle-chevron ti ti-layout-sidebar-left-expand du-icon" aria-hidden="true"></i><span class="du-rail-label">Expandir menu</span></button>
+      <div class="side-foot"><a href="#clientes" id="catManage" role="button" title="Gerenciar categorias" aria-label="Gerenciar categorias"><i class="si ti ti-adjustments-horizontal du-icon" aria-hidden="true"></i><span>Gerenciar categorias</span></a></div>
+    </div>
+    <div class="side-title">Categorias</div><div class="cats" id="cats"></div></div>
   </aside>
   <div class="main" id="top">
     <header class="topbar">
-      <div><h1>Olá, Dagner!</h1><button type="button" class="saved" id="savedPill" data-s="local"><i></i><span></span></button></div>
+      <div><h1 id="pageTitle">Olá, Dagner!</h1><button type="button" class="saved" id="savedPill" data-s="local"><i></i><span></span></button></div>
       <div class="top-actions">
-        <button type="button" class="btn-dark js-create"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova campanha</span></button>
-        <button type="button" class="round" id="accountBtn" title="Conta e sincronização" aria-label="Conta e sincronização"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></button>
-        <button type="button" class="round" id="searchBtn" title="Buscar cliente ( / )" aria-label="Buscar cliente"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
-        <button type="button" class="round" id="printTop" title="Imprimir / PDF" aria-label="Imprimir ou salvar em PDF"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7Z"/></svg></button>
+        <button type="button" class="btn-dark js-create" title="Nova campanha" aria-label="Nova campanha"><i class="si ti ti-plus du-icon" aria-hidden="true"></i><span>Nova campanha</span></button>
+        <button type="button" class="round" id="accountBtn" title="Conta e sincronização" aria-label="Conta e sincronização"><i class="si ti ti-user-circle du-icon" aria-hidden="true"></i></button>
+        <button type="button" class="round" id="searchBtn" title="Buscar cliente ( / )" aria-label="Buscar cliente"><i class="si ti ti-search du-icon" aria-hidden="true"></i></button>
+        <button type="button" class="round" id="printTop" title="Imprimir / PDF" aria-label="Imprimir ou salvar em PDF"><i class="si ti ti-printer du-icon" aria-hidden="true"></i></button>
       </div>
     </header>
 
-    <section class="hero" aria-label="Campanha ativa">
-      <div><small>Campanha ativa</small><h2 id="heroName"></h2><div class="hero-meta" id="heroMeta"></div></div>
-      <div class="hero-actions">
-        <button type="button" id="renameCampaignBtn">Editar</button>
-        <button type="button" id="dupCampaignBtn">Duplicar</button>
-        <button type="button" id="exportCsvBtn">Baixar CSV</button>
-        <button type="button" id="deleteCampaignBtn" title="Exclui só a campanha e suas marcações, não os clientes">Excluir</button>
-      </div>
-    </section>
-
-    <section class="dash" id="painel" aria-label="Resumo">
-      <article class="card dark overview">
-        <h2>Visão geral</h2>
-        <div class="bignums">
-          <div><strong id="bigDone">0</strong><span>clientes prontos<br>nesta campanha</span></div>
-          <i class="vr"></i>
-          <div><strong id="bigCamps">0</strong><span>campanhas<br>criadas</span></div>
+    <section class="app-page active" id="painel" data-page="painel" aria-label="Painel">
+      <section class="hero" aria-label="Campanha ativa">
+        <div><small>Campanha ativa</small><h2 id="heroName"></h2><div class="hero-meta" id="heroMeta"></div></div>
+        <div class="hero-actions">
+          <button type="button" id="renameCampaignBtn"><i class=" ti ti-edit du-icon" aria-hidden="true"></i><span>Editar</span></button>
+          <button type="button" id="dupCampaignBtn"><i class=" ti ti-copy du-icon" aria-hidden="true"></i><span>Duplicar</span></button>
+          <button type="button" id="exportCsvBtn"><i class=" ti ti-download du-icon" aria-hidden="true"></i><span>Baixar CSV</span></button>
+          <button type="button" id="deleteCampaignBtn" title="Exclui só a campanha e suas marcações, não os clientes"><i class=" ti ti-trash du-icon" aria-hidden="true"></i><span>Excluir</span></button>
         </div>
-        <div class="progress" role="progressbar" aria-label="Progresso"><span id="progressFill"></span></div>
-        <div class="tiles">
-          <div class="tile t1"><strong id="total">0</strong><span>No total</span></div>
-          <div class="tile"><strong id="finished">0</strong><span>Prontas</span></div>
-          <div class="tile"><strong id="remaining">0</strong><span>Faltam</span></div>
-        </div>
-      </article>
-      <article class="card glass chart">
-        <h2>Progresso por campanha</h2>
-        <ul class="legend" id="legend"></ul>
-        <div id="chartBox" class="chart-box"></div>
-      </article>
-      <article class="card white ring">
-        <h2>Esta campanha</h2>
-        <p class="campaign-current-sub">Clientes “fora” não entram na conta.</p>
-        <div class="ring-row"><ul class="ring-legend" id="ringLegend"></ul><div class="ring-box" id="ringBox"></div></div>
-      </article>
-    </section>
-
-    <section class="card glass holidays" aria-label="Próximas datas">
-      <div class="sec-head"><h2>Próximas datas comemorativas</h2><span>Toque em “Criar” para abrir a campanha já com a data.</span></div>
-      <div class="hscroll" id="holidayList"></div>
-    </section>
-
-    <section class="row2">
-      <article class="card white newclient">
-        <h2>Novo cliente</h2>
-        <p class="hint">Entra em todas as campanhas, já como pendente.</p>
-        <form class="add" id="addForm">
-          <input id="newName" maxlength="100" placeholder="Nome do novo cliente" aria-label="Novo nome" required>
-          <select id="newCategory" aria-label="Categoria"></select>
-          <button class="btn-dark" type="submit"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>
-        </form>
-        <div class="dsbtns"><button type="button" class="ghost" id="dsPullBtn">Atualizar do DS Gestão</button><button type="button" class="ghost" id="linkBtn">Vincular clientes</button></div>
-      </article>
-      <section class="camps" id="campanhas" aria-label="Campanhas">
-        <div class="sec-head"><h2>Minhas campanhas</h2><span>Todos os clientes em cada campanha, com marcações separadas.</span></div>
-        <div class="campaign-tabs" id="campaignTabs" role="tablist" aria-label="Escolha a campanha"></div>
       </section>
+      <section class="dash" aria-label="Resumo">
+        <article class="card dark overview">
+          <h2>Produção da campanha</h2>
+          <div class="bignums"><div><strong id="bigDone">0</strong><span>prontas nesta campanha</span></div><i class="vr"></i><div><strong id="bigCamps">0</strong><span>campanhas</span></div></div>
+          <div class="progress" role="progressbar" aria-label="Progresso"><span id="progressFill"></span></div>
+          <div class="tiles">
+            <div class="tile kpi-users"><span class="kpi-icon" aria-hidden="true"><i class=" ti ti-users du-icon" aria-hidden="true"></i></span><strong id="total">0</strong><span>Clientes participantes</span></div>
+            <div class="tile kpi-check"><span class="kpi-icon" aria-hidden="true"><i class=" ti ti-circle-check du-icon" aria-hidden="true"></i></span><strong id="finished">0</strong><span>Artes prontas</span></div>
+            <button type="button" id="showPending" class="tile kpi-clock" title="Ver pendências da campanha ativa"><span class="kpi-icon" aria-hidden="true"><i class=" ti ti-clock du-icon" aria-hidden="true"></i></span><strong id="remaining">0</strong><span>Pendentes <i class="ti ti-arrow-up-right" aria-hidden="true"></i></span></button>
+          </div>
+        </article>
+        <article class="card glass chart"><h2>Progresso por campanha</h2><p class="dash-sub">Até 7 campanhas recentes · até 3 categorias.</p><ul class="legend" id="legend"></ul><div id="chartBox" class="chart-box"></div></article>
+        <article class="card white ring"><h2>Conclusão por categoria</h2><p class="campaign-current-sub">Clientes “fora” não entram na conta.</p><div class="ring-row"><div class="ring-box" id="ringBox"></div><ul class="ring-legend" id="ringLegend"></ul></div></article>
+      </section>
+      <section class="card white camps" id="campanhas" aria-label="Campanhas"><div class="sec-head"><h2>Minhas campanhas</h2><span>Selecione para acompanhar a produção.</span></div><div class="campaign-tabs" id="campaignTabs" role="tablist" aria-label="Escolha a campanha"></div></section>
     </section>
 
-    <main class="list" id="clientes">
-      <div class="print-only" id="printMeta"></div>
-      <div class="sec-head wide">
-        <h2 id="listTitle">Lista de produção</h2>
-        <span class="right">
-          <span id="shownCount">0 clientes</span>
-          <button class="linkbtn" id="selectVisible" type="button">Selecionar visíveis</button>
-          <button class="list-toggle" id="toggleClientList" type="button" aria-controls="items" aria-expanded="true"><span id="toggleClientListIcon" aria-hidden="true">⌃</span><span id="toggleClientListText">Recolher lista</span></button>
-        </span>
-      </div>
-      <div class="controls">
-        <div class="search"><input id="search" type="search" placeholder="Buscar cliente…  ( / )" aria-label="Buscar"></div>
-        <div class="seg" id="catPills" role="group" aria-label="Filtrar categoria"></div>
-        <select id="statusSel" aria-label="Status"><option value="todos">Todos os status</option><option value="pend">Pendentes</option><option value="pronta">Prontas</option><option value="atras">Atrasadas</option><option value="fora">Fora da campanha</option></select>
-        <select id="sortSel" aria-label="Ordem"><option value="az">A–Z</option><option value="za">Z–A</option><option value="pend">Pendentes primeiro</option><option value="prazo">Por prazo</option></select>
-      </div>
-      <div id="items" class="tickets"></div>
-    </main>
+    <section class="app-page" id="clientes" data-page="clientes" aria-label="Clientes">
+      <div class="page-intro"><div><p>CADASTRO E PRODUÇÃO</p><h2>Clientes</h2><span>Organize os clientes e acompanhe cada entrega da campanha ativa.</span></div></div>
+      <article class="card white newclient"><h2>Novo cliente</h2><p class="hint">Adicionado como pendente em todas as campanhas.</p>
+        <form class="add" id="addForm"><input id="newName" maxlength="100" placeholder="Nome do novo cliente" aria-label="Novo nome" required><select id="newCategory" aria-label="Categoria"></select><button class="btn-dark" type="submit"><i class="si ti ti-plus du-icon" aria-hidden="true"></i><span>Adicionar</span></button></form>
+        <div class="dsbtns"><button type="button" class="ghost" id="dsPullBtn"><i class=" ti ti-refresh du-icon" aria-hidden="true"></i><span>Atualizar do DS Gestão</span></button><button type="button" class="ghost" id="linkBtn"><i class=" ti ti-link du-icon" aria-hidden="true"></i><span>Vincular clientes</span></button></div>
+      </article>
+      <main class="list">
+        <div class="print-only" id="printMeta"></div>
+        <div class="sec-head wide"><h2 id="listTitle">Lista de produção</h2><span class="right"><span id="shownCount">0 clientes</span><button class="linkbtn" id="selectVisible" type="button">Selecionar visíveis</button><button class="list-toggle" id="toggleClientList" type="button" aria-controls="items" aria-expanded="true"><span id="toggleClientListIcon" aria-hidden="true">⌃</span><span id="toggleClientListText">Recolher lista</span></button></span></div>
+        <div class="controls"><div class="search"><input id="search" type="search" placeholder="Buscar cliente…  ( / )" aria-label="Buscar"></div><div class="seg" id="catPills" role="group" aria-label="Filtrar categoria"></div>
+          <select id="statusSel" aria-label="Status"><option value="todos">Todos os status</option><option value="pend">Pendentes</option><option value="pronta">Prontas</option><option value="atras">Atrasadas</option><option value="fora">Fora da campanha</option></select>
+          <select id="sortSel" aria-label="Ordem"><option value="az">A–Z</option><option value="za">Z–A</option><option value="pend">Pendentes primeiro</option><option value="prazo">Por prazo</option></select></div><div id="items" class="tickets"></div>
+      </main>
+    </section>
 
-    <footer class="footer card glass" id="backup">
-      <div class="backup-status" id="backupStatus"><span class="dot"></span><span id="backupText"></span></div>
-      <div class="tools">
-        <button class="ghost" id="printBtn">Imprimir / PDF</button>
-        <button class="ghost" id="backupBtn">Fazer backup</button>
-        <button class="ghost" id="restoreBtn">Restaurar backup</button>
-        <button class="ghost danger" id="clearMarksBtn">Limpar marcações</button>
-      </div>
-    </footer>
-    <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    <section class="app-page" id="lembretes" data-page="lembretes" aria-label="Lembretes">
+      <div class="page-intro reminders-intro"><div><p>DATAS IMPORTANTES</p><h2>Lembretes</h2><span>Planeje prazos e acompanhe as próximas campanhas.</span></div><button type="button" class="btn-dark" id="newReminderBtn"><i class="si ti ti-plus du-icon" aria-hidden="true"></i><span>Novo lembrete</span></button></div>
+      <div class="reminder-stats" id="reminderStats"></div>
+      <section class="card white reminder-card"><div class="sec-head"><h2>Meus lembretes</h2><span>Os prazos ficam salvos junto com seus dados.</span></div><div id="reminderList" class="reminder-list"></div></section>
+      <section class="card glass holidays" aria-label="Feriados e datas sazonais"><div class="sec-head"><h2>Próximas datas</h2><span>Crie uma campanha com a data já preenchida.</span></div><div class="hscroll" id="holidayList"></div></section>
+    </section>
+
+    <section class="app-page" id="backup" data-page="backup" aria-label="Backup e segurança">
+      <div class="page-intro"><div><p>SEGURANÇA DOS DADOS</p><h2>Backup e conta</h2><span>Proteja campanhas, clientes, lembretes e marcações.</span></div></div>
+      <footer class="footer card glass"><div class="backup-status" id="backupStatus"><span class="dot"></span><span id="backupText"></span></div><div class="tools"><button class="ghost" id="printBtn"><i class=" ti ti-printer du-icon" aria-hidden="true"></i><span>Imprimir / PDF</span></button><button class="ghost" id="backupBtn"><i class=" ti ti-download du-icon" aria-hidden="true"></i><span>Fazer backup</span></button><button class="ghost" id="restoreBtn"><i class=" ti ti-upload du-icon" aria-hidden="true"></i><span>Restaurar backup</span></button><button class="ghost danger" id="clearMarksBtn"><i class=" ti ti-eraser du-icon" aria-hidden="true"></i><span>Limpar marcações</span></button></div></footer>
+      <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+    </section>
   </div>
 </div></div>
+
+<dialog class="mc-dlg" id="reminderDialog"><form id="reminderForm">
+  <h2 id="reminderDialogTitle">Novo lembrete</h2><p>Guarde um prazo, retorno ou tarefa importante.</p>
+  <label for="reminderTitle">Título</label><input id="reminderTitle" type="text" maxlength="90" required placeholder="Ex.: Cobrar aprovação da arte">
+  <label for="reminderDate">Data</label><input id="reminderDate" type="date" required>
+  <label for="reminderCampaign">Vincular à campanha (opcional)</label><select id="reminderCampaign"></select>
+  <label for="reminderNote">Observação (opcional)</label><textarea id="reminderNote" rows="3" maxlength="300" placeholder="Detalhes para lembrar depois…"></textarea>
+  <div class="dlg-act"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Salvar lembrete</button></div>
+</form></dialog>
 
 <dialog class="mc-dlg" id="campDialog"><form id="campForm">
   <h2 id="campTitle">Criar campanha</h2><p id="campHint"></p>
@@ -182,6 +166,18 @@
 </div>
 <div id="printDoc" class="print-doc" aria-hidden="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="app.js?v=2"></script>
+<nav class="du-bottom-nav" aria-label="Navegação principal">
+  <a href="#painel" data-view-link="painel"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Painel</span></a>
+  <a href="#clientes" data-view-link="clientes"><i class="ti ti-users" aria-hidden="true"></i><span>Clientes</span></a>
+  <a href="#lembretes" data-view-link="lembretes"><i class="ti ti-bell-ringing" aria-hidden="true"></i><span>Lembretes</span></a>
+  <a href="#backup" data-view-link="backup"><i class="ti ti-device-floppy" aria-hidden="true"></i><span>Backup</span></a>
+  <button type="button" id="du-more-toggle" aria-expanded="false" aria-controls="du-mobile-more"><i class="ti ti-dots" aria-hidden="true"></i><span>Mais</span></button>
+</nav>
+<dialog id="du-mobile-more" aria-labelledby="du-mobile-more-title">
+  <div class="du-more-head"><h2 id="du-mobile-more-title">Mais opções</h2><button type="button" class="du-more-close" aria-label="Fechar" autofocus><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <div class="du-more-list"><button type="button" data-du-action="#catManage"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i><span>Gerenciar categorias</span></button></div><h3>Filtrar por categoria</h3><div class="du-more-list" data-du-list="cats"></div>
+</dialog>
+<script src="dagner-ui/mobile-nav.js?v=1"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

@@ -1,30 +1,18 @@
 {
-  "name": "Max Control — Artes & Feriados",
-  "short_name": "Max Control",
+  "name": "MaxControl — Gestão de campanhas",
+  "short_name": "MaxControl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#c4c4c8",
-  "theme_color": "#c4c4c8",
+  "background_color": "#090909",
+  "theme_color": "#090909",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "brand-maxcontrol.webp?v=38",
+      "sizes": "501x501",
+      "type": "image/webp",
       "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

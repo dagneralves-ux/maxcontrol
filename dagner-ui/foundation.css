@@ -1,0 +1,53 @@
+/* Dagner UI 3.4 — shared presentation, based on DS Gestão V110.
+   Fonts and icons are bundled locally; no network dependency for the UI. */
+@import url('./icons.css?v=34');
+@font-face{font-family:Inter;src:url('../fonts/inter-400.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-500.woff') format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-600.woff') format('woff');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-700.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-800.woff') format('woff');font-weight:800;font-style:normal;font-display:swap}
+:root{--du-rail-closed:70px;--du-rail-open:236px;--du-rail-top:12px;--du-rail-gap:10px;--du-icon-size:20px;--du-rail-icon-size:23px;--du-speed-layout:240ms;--du-ease:cubic-bezier(.22,.61,.36,1)}
+html{scroll-padding-top:24px}
+body,button,input,select,textarea{font-family:var(--du-font)}
+button,input,select,textarea{font-synthesis:none}
+button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+.du-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:var(--du-icon-size);line-height:1;width:1em;height:1em;vertical-align:-.15em;pointer-events:none}
+.du-icon::before{display:block;line-height:1}
+.du-rail-icon{pointer-events:none}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--du-accent);outline-offset:3px}
+:where(h1,h2,h3){text-wrap:balance}
+:where(input,textarea,select){min-width:0}
+:where(.stat b,.tile strong,.chip b,.bigpct,.cmp-value){font-variant-numeric:tabular-nums}
+@media screen and (min-width:1100px){
+  :root[data-app=maxcontrol] .shell,
+  :root[data-app=promptlab] .layout,
+  :root[data-app=relatpost] body:not(.no-clients) main,
+  :root[data-app=relatpost] body:not(.no-clients) .hbar{
+    transition:grid-template-columns var(--du-speed-layout) var(--du-ease);
+  }
+  :root[data-app=maxcontrol] .shell,:root[data-app=promptlab] .layout,:root[data-app=relatpost] body:not(.no-clients) main{grid-template-columns:var(--du-rail-closed) minmax(0,1fr);gap:24px}
+  :root[data-dagner-rail=open][data-app=maxcontrol] .shell,:root[data-dagner-rail=open][data-app=promptlab] .layout,:root[data-dagner-rail=open][data-app=relatpost] body:not(.no-clients) main{grid-template-columns:var(--du-rail-open) minmax(0,1fr)}
+  :root[data-app=relatpost] body:not(.no-clients) .hbar{grid-template-columns:var(--du-rail-closed) minmax(0,1fr) auto;gap:24px}
+  :root[data-dagner-rail=open][data-app=relatpost] body:not(.no-clients) .hbar{grid-template-columns:var(--du-rail-open) minmax(0,1fr) auto}
+  #du-rail{top:var(--du-rail-top);min-width:0}
+  #du-rail.sidebar,#du-rail.side{height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);min-height:0}
+  #du-rail.sidebar,#du-rail.side>.panel,#du-rail.side.panel{gap:var(--du-rail-gap)}
+  #du-rail .du-rail-scroll,#du-rail .du-rail-footer{background:var(--du-rail);border:0;border-radius:21px;padding:7px;gap:8px;box-shadow:none}
+  #du-rail :is(.side-logo,.pl-side-brand,.rp-side-brand){min-height:70px;height:70px;padding:9px;gap:11px;border-radius:21px;background:var(--du-rail);text-decoration:none;box-shadow:none}
+  #du-rail :is(.side-logo .logo,.pl-side-brand img,.rp-side-brand img){width:52px;height:52px;max-width:52px;border-radius:14px;object-fit:contain;flex-shrink:0}
+  :root[data-dagner-rail=open] #du-rail :is(.side-logo .logo,.pl-side-brand img,.rp-side-brand img){width:44px;height:44px;max-width:44px;border-radius:12px}
+  #du-rail .du-rail-brand-name{font-size:13px;line-height:1.35;font-weight:600;letter-spacing:-.02em}
+  #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb){min-height:51px;border-radius:14px;color:var(--du-muted);border:0;box-shadow:none;transition:color var(--du-speed),background-color var(--du-speed)}
+  #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb):hover{background:transparent;color:var(--du-accent)}
+  #du-rail :is(.side-nav a.active,#navMain .fb.on,.client.sel){background:transparent;background-image:none;border:0;box-shadow:none;color:var(--du-accent)}
+  #du-rail :is(.side-nav a.active,#navMain .fb.on) :is(.du-icon,svg){color:var(--du-accent);filter:drop-shadow(0 0 7px rgba(var(--du-accent-rgb),.8)) drop-shadow(0 0 14px rgba(var(--du-accent-rgb),.38))}
+  #du-rail .client.sel .avatar{box-shadow:0 0 0 2px var(--du-accent),0 0 15px rgba(var(--du-accent-rgb),.25)}
+  #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb) :is(.du-icon,svg){width:var(--du-rail-icon-size);height:var(--du-rail-icon-size);flex:0 0 var(--du-rail-icon-size);font-size:var(--du-rail-icon-size);transition:color var(--du-speed),filter var(--du-speed)}
+  #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb):not(.active):not(.on):hover :is(.du-icon,svg){filter:drop-shadow(0 0 8px rgba(var(--du-accent-rgb),.35))}
+  #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb,.client):focus-visible{outline:2px solid var(--du-accent);outline-offset:-3px}
+  :root:not([data-dagner-rail=open]) #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb){padding:10px 0;justify-content:center;gap:0}
+  :root[data-dagner-rail=open] #du-rail :is(.du-rail-button,.side-nav a,.side-foot a,#navMain .fb){padding:10px 12px;justify-content:flex-start;gap:11px}
+  #du-rail .du-toggle-chevron.ti{transform:none!important;transform-origin:center!important}
+  #du-rail .du-rail-scroll{scrollbar-width:thin;scrollbar-color:#3b3b3b transparent;overscroll-behavior:contain}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
