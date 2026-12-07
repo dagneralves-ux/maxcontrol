@@ -84,7 +84,23 @@
 }
 
 @media screen and (max-width: 1099px) {
-.sidebar#du-rail > .du-rail-scroll { display: none !important; }
+/* No celular, a logo fica num bloco compacto alinhado ao conteúdo. */
+#du-rail.sidebar {
+  justify-self: start;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+#du-rail.sidebar > .side-logo {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  padding: 6px;
+  margin: 0;
+  background: var(--du-rail);
+}
+#du-rail.sidebar > .du-rail-scroll { display: none !important; }
 .frame { padding-bottom: calc(var(--du-bottom-offset) + 20px); }
 .bulkbar, .toasts { bottom: var(--du-bottom-offset); }
 body:has(.bulkbar:not(.hidden):not(.list-collapsed)) .frame { padding-bottom: calc(var(--du-bottom-offset) + 128px); }

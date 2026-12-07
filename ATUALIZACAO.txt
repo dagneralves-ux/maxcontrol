@@ -1,3 +1,7 @@
+MaxControl-v2.7-UI3.12
+
+Logo alinhada ao canto esquerdo em telas estreitas.
+
 MaxControl-v2.7-UI3.11
 
 Barra inferior em telas estreitas, com ícones, nomes e menu Mais.
