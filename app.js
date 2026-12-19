@@ -1,5 +1,5 @@
 'use strict';
-/* MaxControl · gestão de campanhas · v4.1 */
+/* MaxControl · gestão de campanhas · v4.1.1 */
 const $ = id => document.getElementById(id);
 const K = { data:'maxcontrol_v5', meta:'maxcontrol_meta_v5', sync:'maxcontrol_sync_v1', active:'maxcontrol_active_v1', collapse:'max-control-client-list-collapsed-v1', old4:'max-control-campaigns-and-clients-v4', old1:'max-control-items-v1' };
 const SEED = ['ACADEMIA MAX FIT','BORBOLETAS OUTLET','CENTRAL MAGAZINE','CLINICA DR. IANKY CAMPOS','CLÍNICA DR. IRAN CAMPOS','CLINICA DRA. JANINE SUASSUNA','DS DESIGNER','GALEGO DOS BONES','GATO A JATO','GC MOTOS'];
@@ -600,7 +600,7 @@ function buildPrint() {
     return `<li class="pi ${tag}"><i class="pb">${m.d && !m.o ? '✓' : m.o ? '–' : ''}</i><span class="pn">${esc(x.name)}${info ? `<em>${esc(info)}</em>` : ''}</span></li>`;
   };
   const groups = U.catF === 'todos' ? S.cats.map(k => [k.name, list.filter(x => x.category === k.id)]).filter(g => g[1].length) : [[catName(U.catF), list]];
-  $('printDoc').innerHTML = `<header class="ph"><img src="max-icon.png" alt="Dagner Max Control"><div class="pt"><small>Lista de produção</small><h1>${esc(c.name)}</h1>
+  $('printDoc').innerHTML = `<header class="ph"><img src="pulso-512.png" alt="Max Control"><div class="pt"><small>Lista de produção</small><h1>${esc(c.name)}</h1>
     <p>${c.date ? fmtDY(c.date) + ' · ' : ''}Gerado em ${fmtDT(Date.now())}${flt.length ? ' · ' + esc(flt.join(' · ')) : ''}</p></div></header>
     <div class="ps"><div><b>${st.total}</b><span>No total</span></div><div><b>${st.done}</b><span>Prontas</span></div><div><b>${st.total - st.done}</b><span>Faltam</span></div>${late ? `<div class="al"><b>${late}</b><span>Atrasadas</span></div>` : ''}<div class="pp"><b>${p}%</b><i><u style="width:${p}%"></u></i></div></div>
     ${groups.map(([n, l]) => `<section><h2>${esc(n)} <span>${l.filter(x => mk(c, x.id).d && !mk(c, x.id).o).length}/${l.filter(x => !mk(c, x.id).o).length}</span></h2><ul>${l.map(item).join('')}</ul></section>`).join('') || '<p>Nenhum cliente nesta lista.</p>'}
@@ -914,7 +914,7 @@ function plan4(bulk=false){
 }
 $('bulk4').onclick=()=>plan4(true);
 function report4(){
- $('printDoc').innerHTML=`<header class="ph"><img src="max-icon.png"><div><small>MAX CONTROL • PRODUÇÃO</small><h1>Resumo de campanhas</h1><p>${fmtDT(Date.now())} · ${S.clients.length} clientes</p></div></header>${S.campaigns.map(c=>{
+ $('printDoc').innerHTML=`<header class="ph"><img src="pulso-512.png"><div><small>MAX CONTROL • PRODUÇÃO</small><h1>Resumo de campanhas</h1><p>${fmtDT(Date.now())} · ${S.clients.length} clientes</p></div></header>${S.campaigns.map(c=>{
  const st=stats(c),n=partic(c).filter(x=>isLate(c,x)).length;
  return `<section><h2>${esc(c.name)} <span>${fmtDY(c.date)}</span></h2><p>${st.done}/${st.total} prontas · ${st.total-st.done} pendentes · ${n} atrasadas · ${pctC(c,null)}%</p></section>`
  }).join('')}`;window.print()
@@ -999,7 +999,7 @@ document.addEventListener('click',async e=>{
  case 'addrem':openReminder();$('reminderDate').value=day4;break;
  case 'sync':if(sync?.session)await syncNow(false);else openSync();break;
  case 'recover':download('Pre-restauracao.json',localStorage.getItem('max4_pre_restore'),'application/json');break;
- case 'update':try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error();await reg.update();toast('Consulta concluída. Versão aberta 4.1. Reabra para aplicar atualizações.')}catch{toast('Atualização indisponível neste navegador ou conexão.','err')}break;
+ case 'update':try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error();await reg.update();toast('Consulta concluída. Versão aberta 4.1.1. Reabra para aplicar atualizações.')}catch{toast('Atualização indisponível neste navegador ou conexão.','err')}break;
  case 'check':{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{if(!f.files.length)return;try{
  const data=JSON.parse(await f.files[0].text());if(data.format4||data.checksum)await verify4(data);else validate4(data);
  pop4('Conferência do arquivo',`<p>${data.format4?'Integridade SHA-256 confirmada.':'Arquivo antigo. Somente estrutura conferida.'}</p><p>${data.clients.length} clientes · ${data.campaigns.length} campanhas · ${data.reminders?.length||0} lembretes</p><p>Nenhum dado foi importado.</p>`)

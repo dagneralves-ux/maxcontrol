@@ -1,1 +1,24 @@
-{"name": "MaxControl — Gestão de campanhas", "short_name": "MaxControl", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#090909", "theme_color": "#090909", "lang": "pt-BR", "icons": [{"src": "max-icon.png", "type": "image/png", "sizes": "512x512", "purpose": "any"}]}
+{
+  "name": "MaxControl — Gestão de campanhas",
+  "short_name": "MaxControl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "pulso-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "pulso-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}
