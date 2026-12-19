@@ -12,7 +12,7 @@
   --du-shadow:none;
   --du-shadow-hover:0 0 26px rgba(var(--du-accent-rgb),.16),0 10px 25px rgba(0,0,0,.19);
 }
-:root[data-app="maxcontrol"]{--du-brand:#8B5CF6;--du-accent:#A78BFA;--du-accent-hover:#C4B5FD;--du-accent-rgb:167,139,250}
+:root[data-app="maxcontrol"]{--du-brand:#19BF83;--du-accent:#49E69D;--du-accent-hover:#78F6BA;--du-accent-rgb:73,230,157}
 :root[data-app="promptlab"]{--du-brand:#3B82F6;--du-accent:#93C5FD;--du-accent-hover:#BFDBFE;--du-accent-rgb:147,197,253}
 :root[data-app="relatpost"]{--du-brand:#F97316;--du-accent:#FB923C;--du-accent-hover:#FDBA74;--du-accent-rgb:251,146,60}
 :root[data-app="refbox"]{--du-brand:#14B8A6;--du-accent:#5EEAD4;--du-accent-hover:#99F6E4;--du-accent-rgb:94,234,212}
